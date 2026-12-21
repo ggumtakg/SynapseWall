@@ -4,13 +4,31 @@
 
 내장 장면과 내 사진·영상은 AI 계정 없이 재생할 수 있습니다. AI 스튜디오에서는 원하는 풍경과 움직임을 글로 설명하면 모델이 이미지, 영상, Canvas 2D, WebGL을 조합합니다. 완성된 작품은 라이브러리에 저장되며 다시 재생할 때 생성 요청이 필요 없습니다.
 
-[빌드와 실행](#빌드와-실행) · [첫 배경 설정](#첫-배경-설정) · [AI 스튜디오](#ai-스튜디오) · [상세 사용 안내](docs/GUIDE.md)
+**[Windows 11 x64용 다운로드 (.zip)](https://github.com/ggumtakg/SynapseWall/releases/latest/download/SynapseWall-windows-x64.zip)** · [릴리스 노트 및 SHA-256](https://github.com/ggumtakg/SynapseWall/releases/latest)
+
+[실행과 업데이트](#실행과-업데이트) · [첫 배경 설정](#첫-배경-설정) · [AI 스튜디오](#ai-스튜디오) · [소스 빌드](#소스-빌드) · [상세 사용 안내](docs/GUIDE.md)
 
 ![내장 장면의 배경 원화. 대구의 초여름 강변 산책로](ui/Daegu-spring.png)
 
 *내장 장면 ‘대구 · 초여름의 강변’의 배경 원화입니다. 앱에서는 수면에 물결이 일고 장면 속 요소들이 움직입니다.*
 
-## 빌드와 실행
+## 실행과 업데이트
+
+1. 위 다운로드 링크에서 `SynapseWall-windows-x64.zip`을 받고 계속 사용할 폴더에 압축을 풉니다.
+2. 폴더 안의 `SynapseWall.exe`를 실행합니다. 별도 설치나 개발 도구는 필요 없습니다. 화면을 표시하려면 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)이 필요합니다.
+3. **라이브러리**에서 내장 작품을 선택한 뒤 **바탕화면 적용**을 누릅니다.
+
+**업데이트**할 때는 트레이 아이콘을 오른쪽 클릭해 **배경 해제 후 종료**를 선택한 뒤 기존 폴더에 새 ZIP의 내용을 덮어쓰고 다시 실행하세요. Windows 사용자 프로필에 저장된 작품은 앱 폴더와 별도로 관리됩니다.
+
+> **첫 실행 전에 알아두세요.** Windows 로그인 시 자동 시작이 기본으로 켜집니다. 원하지 않으면 **재생 설정 → Windows 로그인 시 트레이에서 자동 시작**을 해제하고 저장하세요. 창을 닫아도 배경은 계속 재생됩니다.
+
+배포 파일은 코드 서명이 없어 Windows에서 경고가 표시될 수 있습니다. 압축을 풀기 전에 다운로드 폴더에서 아래 명령을 실행하고 릴리스 노트의 SHA-256과 비교하세요.
+
+```powershell
+Get-FileHash .\SynapseWall-windows-x64.zip -Algorithm SHA256
+```
+
+## 소스 빌드
 
 현재 개발 중인 Windows 11 x64용 앱입니다. Rust와 Tauri 2로 만들었으며, 웹 화면은 `ui/`에서 직접 불러옵니다. 별도 npm 빌드는 필요 없습니다.
 
@@ -25,8 +43,6 @@ cargo run --locked
 ```
 
 이미 소스를 받았다면 `Cargo.toml`이 있는 폴더에서 마지막 명령만 실행하세요. 최적화된 실행 파일은 `cargo build --release --locked`로 만들 수 있습니다. 기본 출력 경로는 `target\release\synapse-wall.exe`입니다.
-
-> **첫 실행 전에 알아두세요.** Windows 로그인 시 자동 시작이 기본으로 켜집니다. 원하지 않으면 **재생 설정 → Windows 로그인 시 트레이에서 자동 시작**을 해제하고 저장하세요. 창을 닫아도 배경은 계속 재생됩니다. 완전히 종료하려면 트레이 아이콘을 오른쪽 클릭하고 **배경 해제 후 종료**를 선택하세요.
 
 ## 첫 배경 설정
 
