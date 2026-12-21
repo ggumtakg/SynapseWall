@@ -32,7 +32,7 @@ async function thumbnailFrame(scene,target,signal){
  if(!s.asset&&!s.shader&&!s.code)s.code='('+aurora.toString()+')(ctx,w,h,t,s,p)';
  const now=new Date(),local=s.daegu?new Date(now.getTime()+32400000):now;
  const hour=s.daegu?local.getUTCHours():local.getHours();
- const sample={hour,localHour:hour+local.getMinutes()/60,weather:s.daegu&&weather?.location!=='daegu'?null:weather};
+ const sample={hour,localHour:hour+local.getMinutes()/60,weather};
  return drawReferenceFrames(target,s,signal,false,{maxWidth:420,maxHeight:260,time:now.getTime()/1000,sample,bitmap:thumbnailBitmap})
 }
 const thumbCache=new WeakMap(),thumbNodes=new WeakMap(),thumbQueue=new Set();

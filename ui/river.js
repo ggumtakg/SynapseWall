@@ -3,9 +3,9 @@ function riverside(ctx,w,h,t,s,p){
  const W=w/h*900,H=900,rng=i=>{const n=sin(i*13.127+9)*43758.54;return n-floor(n)};
  c.scale(h/900,h/900);c.lineCap='round';c.lineJoin='round';
  const weather=s.weather||{},wc=weather.weather_code||0,wet=wc>=51,snow=wc>=71&&wc<=77||wc===85||wc===86;
- const solar=u=>((u+32400)%86400)/3600;
- const rise=weather.sunrise?solar(weather.sunrise):6.3,set=weather.sunset?solar(weather.sunset):18.6;
- const clock=s.localHour??s.hour,sun=(clock-rise)/(set-rise);
+ const timed=weather.sunrise>0&&weather.sunset>weather.sunrise;
+ const rise=timed?weather.sunrise/3600:6.3,set=timed?weather.sunset/3600:18.6;
+ const clock=timed?t/3600:(s.localHour??s.hour),sun=(clock-rise)/(set-rise);
  const clip=x=>min(1,max(0,x)),day=clip(min(clock-rise+.7,set-clock+.7)/1.4);
  const dusk=clip(1-min(Math.abs(clock-rise),Math.abs(clock-set))/1.6);
  const sky=wc>=3 ? .48 : wc*.08;

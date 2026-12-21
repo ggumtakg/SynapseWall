@@ -182,7 +182,6 @@ function frame(input,pos,pause,weather,time=Date.now()/1000){
  const clock=new Date(),local=korea?new Date(clock.getTime()+32400000):clock;
  const hour=korea?local.getUTCHours():local.getHours();
  const localHour=hour+(korea?local.getUTCMinutes():local.getMinutes())/60+local.getSeconds()/3600;
- if(korea&&weather?.location!=='daegu')weather=null;
  for(const r of renderers){
  if(r.busy||r.dead)continue;
  r.busy=true;

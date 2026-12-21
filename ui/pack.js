@@ -71,5 +71,5 @@ async function importScene(blob){
  for(const part of parts){const id=crypto.randomUUID();await asset(id,part);ids.push(id)}
  s.sprites.forEach((o,i)=>o.asset=ids[indices[i]])
  }
- if(s.daegu)linkDaegu();choose(s);status('가져왔습니다. 보관하려면 사본 저장을 누르세요.')
+ choose(s);status('가져왔습니다. 보관하려면 사본 저장을 누르세요.')
 }

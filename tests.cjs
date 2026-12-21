@@ -98,7 +98,7 @@ function pipeline(){
  const els={},calls=[],results=[],messages=[],localStorage={getItem(k){return this[k]},removeItem(k){delete this[k]}};
  const $=id=>els[id]??={hidden:false,value:'',classList:{toggle(){}},focus(){},addEventListener(){},replaceChildren(){},append(){}};
  $('provider').value='codex';$('kind').value='story';$('billing').value='cli';$('goal').value='all';$('prompt').value='대구 산책로';
- const state={planStats:()=>({images:1}),uploads:()=>[],localParts:p=>[...(p.base.sprites||[]),...(p.inputs||[])],reviewPlan:async()=>true,examples:[],report(){},status(){},library(){},document:{createElement:()=>({})},imageOptions(){},panel(){},providerUI(){},mode:'individual',current:0,scenes:[structuredClone(design)],localStorage,$,AbortController,structuredClone,crypto,revision:0,scene:()=>state.scenes[0],linkDaegu(){},currentModel:()=>'',choose:n=>{results.push(n);state.scenes[0]=n},chat:m=>messages.push(m),confirm:()=>true,
+ const state={planStats:()=>({images:1}),uploads:()=>[],localParts:p=>[...(p.base.sprites||[]),...(p.inputs||[])],reviewPlan:async()=>true,examples:[],report(){},status(){},library(){},document:{createElement:()=>({})},imageOptions(){},panel(){},providerUI(){},mode:'individual',current:0,scenes:[structuredClone(design)],localStorage,$,AbortController,structuredClone,crypto,revision:0,scene:()=>state.scenes[0],currentModel:()=>'',choose:n=>{results.push(n);state.scenes[0]=n},chat:m=>messages.push(m),confirm:()=>true,
  invoke:async(name,args)=>{calls.push(args);return args.prompt.includes('precise normalized')?JSON.stringify({layout:'x',title:'테스트',colors:design.colors}):'ctx.fillRect(0,0,w,h);'}};
  vm.createContext(state);
  vm.runInContext(fs.readFileSync('ui/projects.js','utf8')+'\n'+fs.readFileSync('ui/production.js','utf8')+'\n editing=makeWork(scene());globalThis.getWork=()=>editing;globalThis.getDraft=()=>draft;globalThis.historyList=()=>works();',state);
@@ -1102,3 +1102,42 @@ test('ambient image sampling ignores transparent and gray pixels and preserves d
  assert.deepEqual(Array.from(tones,t=>t.h),[120,240]);
  assert.equal(ctx.ambientPalette([]).length,5)
 })
+test('shared weather keeps only fresh results for the configured coordinates',async()=>{
+ const app=fs.readFileSync('ui/app.js','utf8');
+ const ctx={options:{meteo:true,lat:'51.5',lon:'-0.1'},localStorage:{},weather:null,report(){},
+  invoke:async(name,pos)=>{assert.equal(name,'weather');assert.equal(pos.lat,51.5);return {weather_code:61}}};
+ vm.runInNewContext(app.slice(app.indexOf('let weatherRequest='),app.indexOf('function setup()')),ctx);
+ await ctx.refresh();
+ assert.equal(ctx.weather.weather_code,61);
+ assert.equal(ctx.weather.lat,undefined);
+ ctx.invoke=async()=>{throw Error('offline')};
+ await ctx.refresh();
+ assert.equal(ctx.weather.weather_code,61);
+ ctx.weather.fetched-=3600001;
+ await ctx.refresh();
+ assert.equal(ctx.weather,null);
+ ctx.invoke=async()=>({weather_code:71});
+ await ctx.refresh();
+ let resolve;
+ ctx.invoke=()=>new Promise(done=>{resolve=done});
+ const slow=ctx.refresh();
+ ctx.options.lon='1';
+ ctx.invoke=async()=>{throw Error('offline')};
+ await ctx.refresh();
+ assert.equal(ctx.weather,null);
+ resolve({weather_code:65});await slow;
+ assert.equal(ctx.localStorage.weather,'null');
+ ctx.invoke=async()=>({weather_code:3});
+ await ctx.refresh();
+ assert.equal(ctx.weather.weather_code,3);
+ ctx.options.meteo=false;
+ await ctx.refresh();
+ assert.equal(ctx.weather,null);
+ assert.equal(ctx.localStorage.weather,'null');
+});
+
+test('weather is independent of the selected wallpaper and its time zone',()=>{
+ for(const f of ['app.js','index.html','pack.js','auto.js','production.js','scene.js','extend.js','thumbnails.js']){
+  assert.doesNotMatch(fs.readFileSync('ui/'+f,'utf8'),/linkDaegu|isDaegu|대구 좌표 입력|weather\?\.location/);
+ }
+});

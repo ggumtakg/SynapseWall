@@ -45,7 +45,7 @@ async function sourceReferences(scene,j,signal){
  s.sprites.forEach((o,i)=>{if(actors[i])elements.set(o.asset,actors[i])});
  const now=new Date(),local=s.daegu?new Date(now.getTime()+32400000):now;
  const hour=s.daegu?local.getUTCHours():local.getHours();
- const sample={hour,localHour:hour+local.getMinutes()/60,weather:s.daegu&&weather?.location!=='daegu'?null:weather};
+ const sample={hour,localHour:hour+local.getMinutes()/60,weather};
  const canvas=await drawReferenceFrames({w:j.sw,h:j.sh},s,signal,false,{elements,time:now.getTime()/1000,sample});
  return [canvas.toDataURL('image/jpeg',.93)]
 }

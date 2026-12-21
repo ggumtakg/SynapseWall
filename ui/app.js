@@ -48,7 +48,7 @@ function library(){
  art.className='thumbnail';
  if(badge.textContent)art.append(badge);
  observeThumbnail(art,projects.get(s.workId)?.scene||s);
- card.append(art,name);card.onclick=()=>{const work=projects.get(s.workId);if(work?.draft?.join)return openExtensionDraft(work);if(usesOutput(s))askForSound();if(s.daegu)linkDaegu();choose(s)};
+ card.append(art,name);card.onclick=()=>{const work=projects.get(s.workId);if(work?.draft?.join)return openExtensionDraft(work);if(usesOutput(s))askForSound();choose(s)};
  const wrap=document.createElement('article'),del=document.createElement('button');
  del.className='removeWork';del.textContent=s.workId?'삭제':'숨기기';
  del.title=s.title+' '+del.textContent;
@@ -89,26 +89,29 @@ async function applyScenes(config={screens,scenes,mode}){
  catch(e){if(before)localStorage.active=before;else localStorage.removeItem('active');throw e}
 }
 $('stop').onclick=async()=>{await invoke('apply',{mode:null});localStorage.removeItem('active');renderSets();status('배경을 해제했습니다')};
-const daegu={lat:'35.87028',lon:'128.59111'};
-function isDaegu(o){return Math.abs(+o.lat-35.87028)<.1&&Math.abs(+o.lon-128.59111)<.1}
-$('daegu').onclick=e=>{e.preventDefault();$('meteo').checked=true;$('lat').value=daegu.lat;$('lon').value=daegu.lon};
-function linkDaegu(){
- if(options.meteo&&isDaegu(options))return;
- if(confirm('대구 날씨를 연결할까요? 재생 설정의 공통 날씨 위치를 대구로 바꾸고 15분마다 Open-Meteo에 대구 좌표를 보냅니다. 취소하면 한국 시각만 반영합니다.')){
- options={...options,...daegu,meteo:true};setup()
- }
-}
+let weatherRequest=0;
 async function refresh(){
- let result=null;
- if(options.meteo){
- const config=options;
- try{
- result=await invoke('weather',{lat:+options.lat,lon:+options.lon});
- result.location=isDaegu(options)?'daegu':'custom';result.fetched=Date.now()
- }catch(e){report(e);if(weather&&Date.now()-weather.fetched<3600000&&weather.location==='daegu'&&isDaegu(options))result=weather}
- if(config!==options)return;
+ const request=++weatherRequest;
+ const {meteo,lat,lon}=options;
+ const key=meteo?JSON.stringify([+lat,+lon]):'';
+ // Keep coordinates outside the data passed to scene code.
+ const fresh=()=>weather&&localStorage.weatherKey===key&&Date.now()-weather.fetched<3600000;
+ if(!meteo||!fresh()){
+  weather=null;
+  localStorage.weather='null';
+  localStorage.weatherKey=key;
  }
- weather=result;localStorage.weather=JSON.stringify(result);
+ if(!meteo)return;
+ try{
+  const result=await invoke('weather',{lat:+lat,lon:+lon});
+  if(request!==weatherRequest)return;
+  weather={...result,fetched:Date.now()};
+ }catch(e){
+  if(request!==weatherRequest)return;
+  report(e);
+  if(!fresh())weather=null;
+ }
+ localStorage.weather=JSON.stringify(weather);
 }
 function setup(){
  localStorage.options=JSON.stringify(options);

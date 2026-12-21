@@ -100,7 +100,7 @@ async function buildAutoTask(p,task,call,signal,source=p.composite){
  const shader=type==='shader',prior=p.sideEdit?undefined:shader?next.shader||p.base.shader:p.canvasSources?.[index]||p.base.code;
  const hasUnderlay=next.asset||!shader&&(next.shader||p.canvasSources?.initial||p.tasks.slice(0,index).some(t=>t.type==='canvas'));
  const ref={title:next.title,colors:next.colors,asset:!!hasUnderlay,[shader?'shader':'code']:prior?.slice(0,30000)};
- const request=(p.visualizer?'For the visualizer use the real 32-band spectrum array, animate distinct frequencies, silence is idle. No DOM, audio APIs or fake time-based levels. ':'')+(p.daegu?'Korean local hour, Daegu weather where requested. ':'')+'Implement ONLY this layer: '+brief+'. Shared composition: '+context+'. Other tasks rendered separately, never duplicate them: '+JSON.stringify(p.tasks.filter(t=>t!==task).map(t=>t.brief))+' Original request for context: '+p.request+(p.problem?' Fix previous error: '+p.problem:'');
+ const request=(p.visualizer?'For the visualizer use the real 32-band spectrum array, animate distinct frequencies, silence is idle. No DOM, audio APIs or fake time-based levels. ':'')+(p.daegu?'Korean local hour. ':'')+'For live weather use the shared user-configured weather input, which may be unavailable. '+'Implement ONLY this layer: '+brief+'. Shared composition: '+context+'. Other tasks rendered separately, never duplicate them: '+JSON.stringify(p.tasks.filter(t=>t!==task).map(t=>t.brief))+' Original request for context: '+p.request+(p.problem?' Fix previous error: '+p.problem:'');
  const kind=shader?'shader':'code';
  const result=parse(await call('text',promptFor(ref,request,!shader,kind)),ref,!shader,kind);
  if(p.visualizer&&!p.tasks.slice(index+1).some(t=>t.type==='shader'||t.type==='canvas')&&!/\bspectrum\b/.test([result.code,result.shader,shader?next.code:next.shader,p.canvasSources?.initial,...p.tasks.slice(0,index).map((_,i)=>p.canvasSources?.[i])].join(' '))){
@@ -202,7 +202,6 @@ async function produceAuto(resume,extension=null){
  else if(!p.plan){const text=await call('text',autoBrief(p,caps));check();scheduleAuto(p,text,caps)}
  p.planPending=false;delete p.reviewRound;delete p.redesign;checkpoint(p);
  chat([p.plan.summary,...p.tasks.map(t=>t.label)].filter(Boolean).join('\n'));
- if(p.daegu&&/날씨|기온|weather|강수/i.test(request))linkDaegu()
  }
  const remaining=p.tasks.slice(p.index).filter(t=>t.type!=='ready'&&t.type!=='sprite');
  const limit=quality?6*(p.tasks.length-p.index):remaining.length;

@@ -4,9 +4,8 @@ function spring(c,w,h,t,s,p){
  const seed=i=>{const z=sin(i*39.123+6.712)*8917.4;return z-floor(z)};
  const clamp=v=>min(1,max(0,v)),weather=s.weather||{},code=weather.weather_code||0;
  const snow=code>=71&&code<=77||code===85||code===86,rain=code>=51&&!snow;
- const kst=u=>(u+32400)%86400/3600;
- const rise=weather.sunrise?kst(weather.sunrise):6.2,set=weather.sunset?kst(weather.sunset):18.8;
- const solar=min(s.localHour-rise,set-s.localHour);
+ const timed=weather.sunrise>0&&weather.sunset>weather.sunrise;
+ const solar=timed?min(t-weather.sunrise,weather.sunset-t)/3600:min(s.localHour-6.2,18.8-s.localHour);
  const night=clamp((.9-solar)/1.7),gold=clamp(1-abs(solar)/1.7);
  const stroke=(a,col,l)=>{c.strokeStyle=col;c.lineWidth=l;c.beginPath();c.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);c.stroke()};
  const oval=(x,y,r,z,col,angle=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,r,z,angle,0,T);c.fill()};
