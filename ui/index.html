@@ -1,0 +1,99 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' about:; script-src 'self' 'nonce-synapse'; worker-src blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; media-src blob:; connect-src 'self' ipc: http://ipc.localhost">
+<link rel="stylesheet" href="style.css"><title>SynapseWall</title></head>
+<body>
+<div id="ambient" aria-hidden="true"></div>
+<div id="workspace"><div id="previewArea"><div id="stage"></div><div id="guides" aria-hidden="true"></div></div></div>
+<header>
+<strong><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M3 12 Q10 18 16 10 T29 8 M3 18 Q10 24 16 16 T29 14 M3 24 Q10 30 16 22 T29 20"/></svg>SynapseWall</strong>
+<nav class="glass">
+<button id="newWork">＋ 새 배경화면</button>
+<button data-panel="collection" aria-pressed="false">라이브러리</button>
+<button data-panel="studio" aria-pressed="false">✧　AI 스튜디오</button>
+<button data-panel="display" aria-pressed="false">디스플레이</button>
+</nav>
+<div class="row"><button id="focus" class="glass" title="배경만 보기 (F)" aria-label="배경만 보기">⛶</button>
+<button id="options" class="glass" aria-label="재생 설정" title="재생 설정"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button></div>
+</header>
+<button id="return" hidden>Esc · 메뉴 보기</button>
+<footer><div><button id="soundIndicator" hidden></button><span id="status" role="status">미리보기 전용</span><input id="title" maxlength="55" aria-label="배경 이름" title="이름 편집"></div>
+<div class="row"><button id="save" class="glass">사본 저장</button><button class="primary" id="apply">바탕화면 적용</button></div></footer>
+<section id="display" class="glass panel" hidden>
+<div class="row"><h2>디스플레이</h2><button data-close aria-label="닫기">×</button></div>
+<select id="mode" aria-label="화면 배치"><option value="individual">모니터별 개별</option><option value="span">한 화면 늘리기</option><option value="clone">같은 화면 복제</option></select>
+<button id="allDisplays"><svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1" y="5" width="6" height="10" rx="1"/><rect x="9" y="3" width="6" height="14" rx="1"/><rect x="17" y="5" width="6" height="10" rx="1"/></svg>모든 디스플레이 한눈에 보기</button>
+<div id="screens"></div>
+<section id="sets">
+<div class="row"><h2>배경화면 세트</h2><span id="setCount"></span></div>
+<form id="saveSet"><input id="setName" maxlength="40" placeholder="세트 이름 · 예: 강변의 밤" aria-label="새 세트 이름" required><button class="primary">현재 구성 저장</button></form>
+<p id="setHint">각 화면에 배경을 지정한 뒤 현재 구성을 저장하세요.</p>
+<div id="setList"></div>
+</section>
+<button id="stop">모든 배경 해제</button></section>
+<section id="collection" class="glass panel" hidden>
+<div class="row"><h2>라이브러리</h2><button data-close aria-label="닫기">×</button></div>
+<div class="row"><button id="import">＋ 파일 열기</button><button id="export">파일로 내보내기</button><input hidden id="file" type="file" accept=".synwall,image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"></div>
+<div class="row"><button id="newLibrary">＋ 새 배경화면</button><button id="continueWork">작업 이어하기</button></div>
+<button id="showBuiltins" hidden>숨긴 기본 배경 다시 표시</button>
+<div id="library"></div></section>
+<aside class="glass panel" id="studio" hidden>
+<div class="row"><h2 id="workLabel">AI 스튜디오</h2><button id="backWork" hidden>돌아가기</button><button id="history">기록</button><button data-close aria-label="닫기">×</button></div>
+<div class="row" id="operations"><button id="edit">현재 배경 수정</button><button id="variant">변형 만들기</button></div>
+<button id="extendScene">←　옆 화면 이어 그리기　→</button>
+<details id="modelSettings"><summary>AI 서비스와 모델</summary>
+<div class="row"><select aria-label="AI 서비스" id="provider"><option value="codex">Codex</option><option value="claude">Claude</option><option value="gemini">Gemini</option></select>
+<select id="billing"><option value="cli">기존 CLI 로그인</option><option value="api">API 키 · 별도 과금</option></select></div>
+<div id="keys" hidden><input id="key" type="password" placeholder="API 키 · 저장 안 함" autocomplete="off"></div>
+<div class="row"><select id="models" aria-label="대화 모델"></select><button id="reloadModels" title="모델 목록 새로고침">목록 조회</button></div>
+<input id="model" hidden placeholder="모델 ID 직접 입력" aria-label="직접 입력할 모델 ID" autocomplete="off">
+<label id="effortRow">추론 수준<select id="effort" aria-label="추론 수준"></select></label>
+<small id="effortHint"></small>
+<label><input id="quality" type="checkbox" checked> 단계별 AI 검수 및 자동 수정</label>
+<small>검수 요청도 사용량에 포함됩니다. 단계별 첫 검수 포함 최대 3회입니다. 지적이 남아도 사용 가능한 결과로 계속 제작합니다. API 승인량을 넘기기 전에 다시 확인합니다. Codex 로그인 시 생성한 장면의 검수용 이미지도 전송합니다.</small>
+<div class="row" id="codexAccount" hidden><span id="connection">ChatGPT 계정</span><button id="connect">연결 확인</button></div>
+<p id="modelInfo" role="status"></p>
+<p id="notice">설치된 CLI의 계정과 과금 설정을 사용합니다. 실행 전 로그인 상태를 확인하세요.</p>
+</details><div id="chat"><p>어떤 배경을 만들어 볼까요?</p><button class="example">별이 쏟아지는 밤바다에 마우스를 따라 물결을 그려줘</button><button class="example">시스템 소리에 맞춰 청록색과 보라색으로 빛나는 사운드 비주얼라이저를 만들어줘</button></div>
+<small id="targetInfo"></small><small id="autoNote">원하는 장면과 움직임을 설명하세요. AI가 요소별 제작 방법을 결정하고 한 장면으로 조합합니다.</small>
+<div id="progress" hidden><div class="row"><span id="phase" role="status"></span><button id="abort">취소</button></div><progress id="bar" value="0" max="1"></progress></div>
+<div id="resumeBox" class="row" hidden><button id="resume">이어서 제작</button><button id="discard">작업 지우기</button></div>
+<div id="attachments"><button id="attach">＋ 사진·영상 첨부</button><input type="file" multiple hidden id="upload" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"><div id="uploads"></div></div>
+<label id="lockRow" hidden><input id="lockPlate" type="checkbox"> 이어 그린 배경 이미지 고정 · 효과와 요소만 수정</label>
+<textarea id="prompt" placeholder="예: 강변 야경에 물결이 반짝이고, 클릭하면 열기구가 멈추게 해줘" maxlength="4000"></textarea>
+<button class="primary" id="send">생성하기</button>
+</aside>
+<dialog id="overview" aria-labelledby="overviewTitle">
+<div class="row"><h2 id="overviewTitle">전체 디스플레이</h2><span id="overviewMode"></span><button id="closeOverview" aria-label="전체 보기 닫기">×</button></div>
+<div id="overviewArea"><div id="overviewMap"></div></div>
+<div id="overviewList"></div>
+<div class="row"><label><input type="checkbox" id="overviewHeight"> 실제 화면 높이 맞춰 보기</label><label><input type="checkbox" id="overviewNumbers" checked> 화면 번호 표시</label></div>
+<p id="overviewStatus" role="status"></p>
+</dialog>
+<dialog id="extension">
+<div class="row"><h2>옆 화면 이어 그리기</h2><button id="closeExtension" aria-label="닫기">×</button></div>
+<label>원본 화면<select id="originDisplay"></select></label>
+<div class="row" id="directions"><button id="extendLeft">← 왼쪽</button><button id="extendRight">오른쪽 →</button></div>
+<label><input id="equalHeight" type="checkbox"> 실제 화면 높이가 같음 · 위아래 끝을 맞춰 이어 그리기</label>
+<canvas id="extensionMap" width="760" height="240" aria-label="원본과 이어 그릴 화면의 실제 배치"></canvas>
+<p id="extensionInfo" role="status"></p>
+<textarea id="extensionPrompt" maxlength="3000" aria-label="추가 요청" placeholder="선택 사항 · 예를 들어 강을 따라 이어지는 산책로와 작은 카페를 그려줘"></textarea>
+<p>Codex 기존 로그인을 사용합니다. 옆 배경 전체 한 장과 화면 배율·연결 좌표를 Codex에 보냅니다. 이전 요청은 포함하지 않습니다. 개별 모드에서 새 작품을 미리 보고 직접 적용할 수 있습니다.</p>
+<button id="createExtension" class="primary">Codex로 이어 그리기</button>
+</dialog>
+<dialog id="review"><h2>이미지 생성 전 설계 확인</h2>
+<label>목표 배치 수<input id="targetCount" type="number" min="1" placeholder="자동"></label><p id="estimate"></p><div id="parts"></div>
+<div class="row"><button id="addPart">＋ 요소</button><button id="later">나중에</button><button class="primary" id="approve">제작 시작</button></div></dialog>
+<dialog id="records"><div class="row"><h2 id="historyTitle">수정 기록</h2><button id="closeRecords" aria-label="닫기">×</button></div><div id="entries"></div></dialog>
+<dialog id="settings"><h2>재생 설정</h2>
+<label><input type="checkbox" id="startup"> Windows 로그인 시 트레이에서 자동 시작</label>
+<label>바탕화면 클릭 및 드래그 <select id="click"><option value="buttons">버튼 영역만</option><option value="off">사용 안 함</option></select></label>
+<label>전체 화면 앱 실행 시 <select id="pause"><option value="one">해당 화면 정지</option><option value="all">모두 정지</option><option value="never">계속 재생</option></select></label>
+<label><input type="checkbox" id="audio"> 시스템 출력 소리에 반응 · 32대역</label>
+<p>Windows 기본 재생 장치의 소리를 PC 안에서만 분석합니다. 마이크, 녹음 파일 저장, 소리 전송은 사용하지 않습니다. 설정 저장 후 적용됩니다.</p>
+<div class="row"><span id="audioState"></span><meter id="audioMeter" min="0" max="1" value="0"></meter></div>
+<label><input type="checkbox" id="meteo"> 현재 날씨 사용<button id="daegu">대구 좌표 입력</button></label>
+<p>활성화하면 아래 좌표를 Open-Meteo로 15분마다 보냅니다. 날씨 데이터 © Open-Meteo (CC BY 4.0)</p>
+<div class="row"><input id="lat" type="number" placeholder="위도"><input id="lon" type="number" placeholder="경도"></div>
+<p>아이콘과 일반 바탕화면 조작을 우선합니다. 창을 닫으면 트레이에 상주합니다. 트레이에서 종료하면 배경이 해제됩니다.</p>
+<div class="row"><button id="cancel">취소</button><button class="primary" id="confirm">설정 저장</button></div></dialog>
+<script src="scene.js"></script><script src="layers.js"></script><script src="river.js"></script><script src="spring.js"></script><script src="gl.js"></script><script src="music.js"></script><script src="pack.js"></script><script src="picker.js"></script><script src="geometry.js"></script><script src="thumbnails.js"></script><script src="ambient.js"></script><script src="app.js"></script><script src="projects.js"></script><script src="production.js"></script><script src="studio.js"></script><script src="quality.js"></script><script src="auto.js"></script><script src="extend.js"></script><script src="overview.js"></script><script src="sets.js"></script></body></html>

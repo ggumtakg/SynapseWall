@@ -1,0 +1,40 @@
+{
+  "productName": "SynapseWall",
+  "version": "0.1.0",
+  "identifier": "local.synapse.wall",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "visible": false,
+        "transparent": false,
+        "title": "SynapseWall",
+        "width": 1140,
+        "height": 790,
+        "minWidth": 920,
+        "minHeight": 680
+      }
+    ],
+    "security": {
+      "capabilities": [
+        {
+          "identifier": "events",
+          "windows": [
+            "main",
+            "wall-*"
+          ],
+          "permissions": [
+            "core:event:allow-listen",
+            "core:event:allow-unlisten"
+          ]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}
